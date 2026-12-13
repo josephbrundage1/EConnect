@@ -24,12 +24,6 @@ function e($value): string
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-// TODO: Add shared account/session functions here.
-// Suggested functions:
-// - requireLogin() to send visitors to login.php when they are not signed in.
-// - requireAdmin() to check that the signed-in user has the admin role.
-// - currentUser() to retrieve the signed-in user's information.
-
 // TODO: Add reservation helper functions.
 // Suggested functions:
 // - getReservationsForUser($conn, $userId)
