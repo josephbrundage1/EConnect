@@ -23,7 +23,15 @@ function e($value): string
     // Escape values before displaying database or form content in HTML.
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
+/*TODO 12/13
+function findUser($email): array{
 
+}
+
+function findPasswordHash($user): string{
+
+}
+*/
 // TODO: Add reservation helper functions.
 // Suggested functions:
 // - getReservationsForUser($conn, $userId)

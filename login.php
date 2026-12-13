@@ -21,19 +21,21 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
-    $users = loadUsers();
-    $user = findUserByEmail($users,$email);
+    $user = findUser($email);
 
-    if($user !==)
-
-    if(password_verify($password,$user['password_hash'])){
-        loginUser($user);
-        header('Location: '.($_SESSION['intended_url'] ?? 'index.php'));
-        $_SESSION['intended_url'] = '';
-        exit;
+    if($user !== null){
+        if(password_verify($password,findPasswordHash($user))){
+            loginUser($user);
+            header('Location: '.($_SESSION['intended_url'] ?? 'index.php'));
+            $_SESSION['intended_url'] = '';
+            exit;
+        }
+        else{
+            $error = 'Invalid email or password';
+        }
     }
     else{
-        $error = 'Invalid email or password';
+            $error = 'Invalid email or password';
     }
 
 }
