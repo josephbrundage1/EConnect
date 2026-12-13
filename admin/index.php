@@ -1,4 +1,5 @@
 <?php
+requireRole('admin');
 // TODO: Require an authenticated admin role before showing this page.
 // Add links to create, edit, and delete events, plus review inquiries.
 ?>

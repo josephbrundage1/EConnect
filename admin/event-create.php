@@ -1,4 +1,5 @@
 <?php
+requireRole('admin');
 // TODO: Admin-only page.
 // Add a POST form for event name, date/time, venue, genre, description,
 // ticket price, and ticket capacity. Validate values and insert the event.

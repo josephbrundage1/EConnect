@@ -23,15 +23,25 @@ function e($value): string
     // Escape values before displaying database or form content in HTML.
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
-/*TODO 12/13
-function findUser($email): array{
 
+function executeQuery ($conn, $query, $data=[]) {
+    // Prepare the statement
+    $stmt = $conn->prepare($query);
+
+    // Executing on the actual DB server
+    $stmt->execute($data);
+    return $stmt;
 }
 
-function findPasswordHash($user): string{
-
+function findUser($conn,$email): array{
+    $query = 
+    ('SELECT user_id, user_name, user_email, password_hash, user_role
+    FROM users
+    WHERE user_email LIKE ?');
+    $result = executeQuery($conn,$query,[$email]);
+    return $result;
 }
-*/
+
 // TODO: Add reservation helper functions.
 // Suggested functions:
 // - getReservationsForUser($conn, $userId)

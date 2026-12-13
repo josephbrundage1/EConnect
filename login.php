@@ -3,12 +3,20 @@ require_once_ __DIR__.'/includes/functions.php'
 require_once_ __DIR__.'/includes/auth.php'
 
 if(isLoggedIn()){
-    header('Location: index.php');
-    exit;
+    if($user['role'] == 'admin'){
+        header('Location: admin/index.php');
+        exit;
+    }
+    else(
+        header('Location: event.php');
+        exit;
+    )
+    
 }
 
 $email = '';
 $error = '';
+$conn = connectDB();
 
 // TODO: Build the login form and processing here.
 // 1. Start the session.
@@ -21,13 +29,15 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
-    $user = findUser($email);
+    $user = findUser($conn,$email);
+    
 
     if($user !== null){
-        if(password_verify($password,findPasswordHash($user))){
+        if(password_verify($password,$user['password_hash'])){
             loginUser($user);
-            header('Location: '.($_SESSION['intended_url'] ?? 'index.php'));
+            $temp = $_SESSION['intended_url'] ?? 'index.pp';
             $_SESSION['intended_url'] = '';
+            header('Location: '.($temp));
             exit;
         }
         else{

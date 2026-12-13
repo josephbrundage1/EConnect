@@ -1,4 +1,5 @@
 <?php
+requireRole('admin');
 // TODO: Admin-only page.
 // Read the event ID, load the current event, show its values in a form,
 // validate submitted changes, and update the database with a prepared statement.

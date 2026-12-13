@@ -37,10 +37,10 @@ function isLoggedIn(): bool
 function loginUser(array $user): void
 {
     $_SESSION['user'] = [
-        'id' => $user['id'],
-        'name' => $user['name'],
-        'email' => $user['email'],
-        'role' => $user['role']
+        'id' => $user['user_id'],
+        'name' => $user['user_name'],
+        'email' => $user['user_email'],
+        'role' => $user['user_role']
     ];
 
     session_regenerate_id(true);
