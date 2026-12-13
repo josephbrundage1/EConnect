@@ -14,6 +14,13 @@ CREATE TABLE IF NOT EXISTS events (
     available_tickets INT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_name VARCHAR(150) NOT NULL,
+    user_email VARCHAR(150) UNIQUE NOT NULL,
+    password_hash BINARY(16) NOT NULL,
+    user_role VARCHAR(80) NOT NULL
+);
 -- Sample events make the homepage usable immediately after importing this file.
 INSERT INTO events
 (event_name, event_date, venue, genre, description, ticket_price, ticket_capacity, available_tickets)
@@ -24,6 +31,12 @@ VALUES
  'An evening of live jazz performances in an intimate venue.', 25.00, 100, 100),
 ('Community Comedy Show', '2027-05-02 19:30:00', 'The Loft', 'Comedy',
  'A night of stand-up comedy featuring regional performers.', 15.00, 80, 80);
+
+INSERT INTO users
+(user_name, user_email, password_hash, user_role)
+VALUES
+('temp_admin','admin@gmail.com',0,'admin'),
+('temp_user','user@gmail.com',0,'user');
 
 -- TODO: Expand the database for the complete proposal:
 -- 1. users: user_id, name, email (unique), password_hash, role (user/admin)
