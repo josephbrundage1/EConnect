@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/auth.php';
 
 $conn = connectDB();
 $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -35,6 +36,9 @@ if (!$event) {
         <section class="panel"><h1>Event Not Found</h1><p><?= e($pageError) ?></p></section>
     <?php else: ?>
         <section class="panel">
+            <?php if ($message): ?>
+            <p class="notice"><?= e($message) ?></p>
+            <?php endif; ?>
             <p class="event-date"><?= e(date('M j, Y g:i A', strtotime($event['event_date']))) ?></p>
             <h1><?= e($event['event_name']) ?></h1>
             <p><strong>Venue:</strong> <?= e($event['venue']) ?></p>
@@ -43,11 +47,31 @@ if (!$event) {
             <p><strong>Available tickets:</strong> <?= e((string)$event['available_tickets']) ?></p>
             <p><?= nl2br(e($event['description'])) ?></p>
 
-            <!-- TODO: Add a reservation form for logged-in users.
-                 The form should submit event_id and ticket quantity to reserve.php.
-                 Check the user's session and ticket availability on the server. -->
-            <p class="notice">Ticket reservations will be added in the next development stage.</p>
-        </section>
+            <!-- Reservation form for logged-in users 
+             Checks for logged in users
+             Displays Ticket Reservation Form
+             prevents selection of more tickets than available
+             sends reservation request to reserve.php-->
+
+            <?php
+
+            if (isLoggedIn()):
+            ?>
+                <?php if ((int)$event['available_tickets'] > 0): ?>
+                    <h2>Reserve Tickets</h2>
+                    <form action="reserve.php" method="post">
+                        <input type="hidden" name="event_id" value="<?=  e((string)$event['event_id']) ?>">
+                        <label for="quantity">Number of Tickets:</label>
+
+                        <input type="number" id="quantity" name="quantity" min="1" max=<?= e((string)$event['available_tickets']) ?> value = "1" required>
+                        <button type="submit">Reserve</button>
+                    </form>
+                <?php else: ?>
+                    <p class="notice">Sorry, this event is sold out.</p>
+                <?php endif; ?>
+            <?php else: ?>
+                <p class="notice">Please <a href="login.php">log in</a> to reserve tickets.</p>
+            <?php endif; ?>
 
         <!-- TODO: Add event reviews here.
              Display reviews for this event and provide a form for authenticated users
