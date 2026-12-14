@@ -26,6 +26,7 @@ $events = $stmt->fetchAll();
             <!-- TODO: Add links for Login, Create Account, My Reservations, and Admin. -->
             <a href="login.php">Login</a>
             <a href="register.php">Create Account</a>
+            <a href="my-reservations.php">My Reservations</a>
         </nav>
     </header>
 
