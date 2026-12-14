@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if($user !== null){
         if(password_verify($password,$user['password_hash'])){
             loginUser($user);
-            $temp = $_SESSION['intended_url'] ?? 'index.pp';
+            $temp = $_SESSION['intended_url'] ?? 'event.php';
             $_SESSION['intended_url'] = '';
             header('Location: '.($temp));
             exit;
