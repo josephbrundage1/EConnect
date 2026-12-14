@@ -50,6 +50,13 @@ CREATE TABLE IF NOT EXISTS reservations (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_name VARCHAR(150) NOT NULL,
+    user_email VARCHAR(150) UNIQUE NOT NULL,
+    password_hash BINARY(16) NOT NULL,
+    user_role VARCHAR(80) NOT NULL
+);
 -- Sample events make the homepage usable immediately after importing this file.
 INSERT INTO events
 (event_name, event_date, venue, genre, description, ticket_price, ticket_capacity, available_tickets)

@@ -24,11 +24,23 @@ function e($value): string
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-// TODO: Add shared account/session functions here.
-// Suggested functions:
-// - requireLogin() to send visitors to login.php when they are not signed in.
-// - requireAdmin() to check that the signed-in user has the admin role.
-// - currentUser() to retrieve the signed-in user's information.
+function executeQuery ($conn, $query, $data=[]) {
+    // Prepare the statement
+    $stmt = $conn->prepare($query);
+
+    // Executing on the actual DB server
+    $stmt->execute($data);
+    return $stmt;
+}
+
+function findUser($conn,$email): array{
+    $query = 
+    ('SELECT user_id, user_name, user_email, password_hash, user_role
+    FROM users
+    WHERE user_email LIKE ?');
+    $result = executeQuery($conn,$query,[$email]);
+    return $result;
+}
 
 // TODO: Add reservation helper functions.
 // Suggested functions:
