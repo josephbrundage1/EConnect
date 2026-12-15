@@ -12,18 +12,6 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-// TODO: Add shared account/session functions here.
-// Suggested functions:
-// - requireLogin() to send visitors to login.php when they are not signed in.
-// - requireAdmin() to check that the signed-in user has the admin role.
-// - currentUser() to retrieve the signed-in user's information.
-
-/*
- * Return the currently authenticated user stored in the session.
- *
- * We store only the information the application needs. We DO NOT store
- * the user's password or password hash in the session.
- */
 function currentUser(): ?array
 {
     return $_SESSION['user'] ?? null;
@@ -36,32 +24,44 @@ function isLoggedIn(): bool
 
 function loginUser(array $user): void
 {
-    $_SESSION['user'] = [
-        'id' => $user['user_id'],
-        'name' => $user['user_name'],
-        'email' => $user['user_email'],
-        'role' => $user['user_role']
-    ];
-
     session_regenerate_id(true);
+
+    $_SESSION['user'] = [
+        'id' => $user['user_id'] ?? $user['id'],
+        'name' => $user['user_name'] ?? $user['name'],
+        'email' => $user['user_email'] ?? $user['email'],
+        'role' => $user['user_role'] ?? $user['role']
+    ];
+}
+
+function appBasePath(): string
+{
+    $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/');
+    $directory = rtrim(dirname($scriptName), '/');
+
+    if (in_array(basename($directory), ['admin', 'inquiries', 'reviews'], true)) {
+        $directory = rtrim(dirname($directory), '/');
+    }
+
+    return $directory;
 }
 
 function requireLogin(): void
 {
-    if($_SESSION['user'] == ''){
-        $_SESSION['intended_url'] = $_SERVER['REQUEST_URI'];
-        header('Location: login.php');
+    if (!isLoggedIn()) {
+        $_SESSION['intended_url'] = $_SERVER['REQUEST_URI'] ?? '';
+        header('Location: ' . appBasePath() . '/login.php');
         exit;
     }
-
 }
 
 function requireRole(string $requiredRole): void
 {
     requireLogin();
-    if(currentUser()['role'] != $requiredRole){
+
+    if (currentUser()['role'] !== $requiredRole) {
         http_response_code(403);
-        exit;
+        exit('Access denied.');
     }
 }
 
@@ -72,24 +72,26 @@ function setFlash(string $message): void
 
 function getFlash(): ?string
 {
-    $message = ($_SESSION['message'] ?? null);
+    $message = $_SESSION['message'] ?? null;
     unset($_SESSION['message']);
     return $message;
-
 }
 
 function logoutUser(): void
 {
-    $_SESSION = array();
+    $_SESSION = [];
+
     $params = session_get_cookie_params();
+
     setcookie(
         session_name(),
-        '',                     
-        time() - 42000,                      
-        $params["path"],                   
-        $params["domain"],                   
-        $params["secure"],
-        $params["httponly"]
+        '',
+        time() - 42000,
+        $params['path'],
+        $params['domain'],
+        $params['secure'],
+        $params['httponly']
     );
+
     session_destroy();
 }

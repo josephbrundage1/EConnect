@@ -24,22 +24,23 @@ function e($value): string
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-function executeQuery ($conn, $query, $data=[]) {
-    // Prepare the statement
+function executeQuery($conn, $query, $data = [])
+{
     $stmt = $conn->prepare($query);
-
-    // Executing on the actual DB server
     $stmt->execute($data);
     return $stmt;
 }
 
-function findUser($conn,$email): array{
-    $query = 
-    ('SELECT user_id, user_name, user_email, password_hash, user_role
-    FROM users
-    WHERE user_email LIKE ?');
-    $result = executeQuery($conn,$query,[$email]);
-    return $result;
+function findUser($conn, $email): ?array
+{
+    $query = 'SELECT user_id, user_name, user_email, password_hash, user_role
+              FROM users
+              WHERE user_email = ?';
+
+    $result = executeQuery($conn, $query, [$email]);
+    $user = $result->fetch();
+
+    return $user ?: null;
 }
 
 // TODO: Add reservation helper functions.

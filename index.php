@@ -1,11 +1,15 @@
+
 <?php
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/auth.php';
 
 $conn = connectDB();
 
-// Starter feature: visitors can browse events without logging in.
 $stmt = $conn->query("SELECT * FROM events ORDER BY event_date ASC");
 $events = $stmt->fetchAll();
+
+$user = currentUser();
+$message = getFlash();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,12 +27,27 @@ $events = $stmt->fetchAll();
             <p>Find events. Reserve your place.</p>
         </div>
         <nav>
-            <!-- TODO: Add links for Login, Create Account, My Reservations, and Admin. -->
-            <a href="login.php">Login</a>
-            <a href="register.php">Create Account</a>
-            <a href="my-reservations.php">My Reservations</a>
+            <?php if ($user): ?>
+                <span>Welcome, <?= e($user['name']) ?></span>
+                <a href="my-reservations.php">My Reservations</a>
+                <a href="inquiries/create.php">Contact / Inquiry</a>
+                <?php if ($user['role'] === 'admin'): ?>
+                    <a href="admin/index.php">Admin Portal</a>
+                <?php endif; ?>
+                <form method="POST" action="logout.php" style="display:inline;">
+                    <button type="submit">Logout</button>
+                </form>
+            <?php else: ?>
+                <a href="login.php">Login</a>
+                <a href="register.php">Create Account</a>
+                <a href="inquiries/create.php">Contact / Inquiry</a>
+            <?php endif; ?>
         </nav>
     </header>
+
+    <?php if ($message): ?>
+        <p class="notice"><?= e($message) ?></p>
+    <?php endif; ?>
 
     <section class="intro">
         <h2>Upcoming Events</h2>
