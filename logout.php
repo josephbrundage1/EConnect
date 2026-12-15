@@ -1,10 +1,9 @@
 <?php
-// TODO: Start the session, clear the session data, destroy the session,
-// and redirect the visitor to index.php.
+require_once __DIR__ . '/includes/auth.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     logoutUser();
-    header('Location: index.php');
+    header('Location: ' . appBasePath() . '/index.php');
     exit;
 }
 

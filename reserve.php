@@ -1,5 +1,5 @@
-
 <?php
+
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/auth.php';
 
@@ -13,11 +13,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Get submitted information.
-$eventId = filter_input(INPUT_POST, 'event_id', FILTER_VALIDATE_INT);
-$quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
+$eventId = filter_var($_POST['event_id'] ?? null, FILTER_VALIDATE_INT);
+$quantity = filter_var($_POST['quantity'] ?? null, FILTER_VALIDATE_INT);
 
 // validate info
-if (!$eventId || !$quantity || $quantity < 1) {
+if ($eventId === false || $eventId === null || $eventId < 1 ||
+    $quantity === false || $quantity === null || $quantity < 1) {
     setFlash('Please enter a valid ticket quantity.');
     header('Location: index.php');
     exit;
@@ -51,7 +52,7 @@ try {
     }
 
     // Check ticket availability.
-    if ($quantity > $event['available_tickets']) {
+    if ($quantity > (int)$event['available_tickets']) {
         throw new Exception('Not enough tickets are available.');
     }
 
@@ -81,14 +82,17 @@ try {
     header('Location: my-reservations.php');
     exit;
 
-} catch (Exception $error) {
+} catch (Throwable $error) {
 
     // Undo database changes if something goes wrong.
     if ($conn->inTransaction()) {
         $conn->rollBack();
     }
 
-    setFlash($error->getMessage());
+    setFlash($error instanceof PDOException
+        ? 'Unable to complete your reservation. Please try again.'
+        : $error->getMessage()
+    );
 
     header('Location: event.php?id=' . $eventId);
     exit;

@@ -4,8 +4,9 @@ require_once __DIR__ . '/includes/auth.php';
 
 $conn = connectDB();
 $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$message = getFlash();
 
-if (!$eventId) {
+if (!$eventId || $eventId < 1) {
     header('Location: index.php');
     exit;
 }
@@ -37,7 +38,7 @@ if (!$event) {
     <?php else: ?>
         <section class="panel">
             <?php if ($message): ?>
-            <p class="notice"><?= e($message) ?></p>
+                <p class="notice"><?= e($message) ?></p>
             <?php endif; ?>
             <p class="event-date"><?= e(date('M j, Y g:i A', strtotime($event['event_date']))) ?></p>
             <h1><?= e($event['event_name']) ?></h1>
@@ -53,17 +54,13 @@ if (!$event) {
              prevents selection of more tickets than available
              sends reservation request to reserve.php-->
 
-            <?php
-
-            if (isLoggedIn()):
-            ?>
+            <?php if (isLoggedIn()): ?>
                 <?php if ((int)$event['available_tickets'] > 0): ?>
                     <h2>Reserve Tickets</h2>
                     <form action="reserve.php" method="post">
-                        <input type="hidden" name="event_id" value="<?=  e((string)$event['event_id']) ?>">
+                        <input type="hidden" name="event_id" value="<?= e((string)$event['event_id']) ?>">
                         <label for="quantity">Number of Tickets:</label>
-
-                        <input type="number" id="quantity" name="quantity" min="1" max=<?= e((string)$event['available_tickets']) ?> value = "1" required>
+                        <input type="number" id="quantity" name="quantity" min="1" max="<?= e((string)$event['available_tickets']) ?>" value="1" required>
                         <button type="submit">Reserve</button>
                     </form>
                 <?php else: ?>

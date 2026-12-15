@@ -1,59 +1,70 @@
 <?php
-require_once_ __DIR__.'/includes/functions.php'
-require_once_ __DIR__.'/includes/auth.php'
+require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/auth.php';
 
-if(isLoggedIn()){
-    if($user['role'] == 'admin'){
-        header('Location: admin/index.php');
-        exit;
+if (isLoggedIn()) {
+    if (currentUser()['role'] === 'admin') {
+        header('Location: ' . appBasePath() . '/admin/index.php');
+    } else {
+        header('Location: ' . appBasePath() . '/index.php');
     }
-    else(
-        header('Location: event.php');
-        exit;
-    )
-    
+    exit;
 }
 
 $email = '';
 $error = '';
-$conn = connectDB();
-
-// TODO: Build the login form and processing here.
-// 1. Start the session.
-// 2. Read the submitted email and password.
-// 3. Find the account using a prepared PDO statement.
-// 4. Verify the password with password_verify().
-// 5. Store the user's ID and role in the session.
-// 6. Redirect to the event list or the admin area.
+$message = getFlash();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
-    $user = findUser($conn,$email);
-    
 
-    if($user !== null){
-        if(password_verify($password,$user['password_hash'])){
+    try {
+        $conn = connectDB();
+        $user = findUser($conn, $email);
+
+        if ($user !== null && password_verify($password, $user['password_hash'])) {
             loginUser($user);
-            $temp = $_SESSION['intended_url'] ?? 'event.php';
-            $_SESSION['intended_url'] = '';
-            header('Location: '.($temp));
+
+            $intendedUrl = $_SESSION['intended_url'] ?? '';
+            unset($_SESSION['intended_url']);
+
+            $basePath = appBasePath();
+            $adminPath = $basePath . '/admin/';
+
+            if ($user['user_role'] === 'admin') {
+                $defaultUrl = $basePath . '/admin/index.php';
+            } else {
+                $defaultUrl = $basePath . '/index.php';
+            }
+
+            if (
+                $intendedUrl !== '' &&
+                strpos($intendedUrl, '/') === 0 &&
+                strpos($intendedUrl, '//') !== 0 &&
+                strpos($intendedUrl, '://') === false &&
+                strpos($intendedUrl, $basePath . '/') === 0 &&
+                ($user['user_role'] === 'admin' || strpos($intendedUrl, $adminPath) !== 0)
+            ) {
+                header('Location: ' . $intendedUrl);
+            } else {
+                header('Location: ' . $defaultUrl);
+            }
+
             exit;
         }
-        else{
-            $error = 'Invalid email or password';
-        }
-    }
-    else{
-            $error = 'Invalid email or password';
-    }
 
+        $error = 'Invalid email or password';
+    } catch (PDOException $exception) {
+        $error = 'Unable to log in. Please try again later.';
+    }
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - EConnect</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -61,6 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="container">
     <section class="panel">
         <h1>Login</h1>
+        <?php if ($message): ?>
+            <p class="notice"><?= e($message) ?></p>
+        <?php endif; ?>
+
         <?php if ($error !== ''): ?>
             <div class="error-box"><?= e($error) ?></div>
         <?php endif; ?>
@@ -87,6 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit">Sign In</button>
         </form>
+        <p>Don't have an account? <a href="register.php">Create Account</a></p>
+        <p><a href="index.php">Back to events</a></p>
     </section>
 </main>
 </body>
