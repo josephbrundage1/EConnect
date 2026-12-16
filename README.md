@@ -1,6 +1,6 @@
 EConnect
 
-EConnect is an event reservation website inspired by Ticketmaster and Live Nation. It is designed for smaller venues and allows people to browse events, create accounts, reserve tickets, and leave reviews. It also gives administrators a way to manage events and respond to inquiries.
+EConnect is a ticket reservation website inspired by Ticketmaster and Live Nation. It is designed for smaller venues and allows people to browse events, create accounts, reserve tickets, and leave reviews. It also gives adminis the ability manage events and respond to inquiries.
 
 Features
 
@@ -36,20 +36,6 @@ Add, edit, and delete events.
 
 View inquiries and update their status.
 
-Requirements
-
-To run EConnect, you will need:
-
-PHP 8.2 or later.
-
-MySQL or MariaDB.
-
-Apache or another web server that supports PHP.
-
-A web browser.
-
-The included database export was created using PHP 8.2.12 and MariaDB 10.4.32.
-
 Installing with XAMPP
 
 Follow these steps to get EConnect running on your computer:
@@ -68,17 +54,7 @@ Select the database and click Import.
 
 Import the file EConnectV0.3/database/econnect.sql.
 
-Open EConnectV0.3/includes/functions.php and check the database settings:
-
-const DB_HOST = '127.0.0.1';
-const DB_NAME = 'econnect';
-const DB_USER = 'root';
-const DB_PASS = '';
-const DB_CHARSET = 'utf8mb4';
-
-If your MySQL username or password is different, update those settings.
-
-Open EConnect in your browser at http://localhost/EConnectV0.3/.
+Open EConnect in your browser at http://localhost/EConnect.
 
 Database
 
@@ -104,19 +80,15 @@ Username: admin
 
 Email: admin@econnect.com
 
-The database only contains a password hash, so the original password is not available.
+Password: Econnect1
 
-If you do not know the administrator password, you can create a regular account through the website and then give that account administrator access through phpMyAdmin.
+Authenitcated non admin account
 
-Run this SQL command:
+Username: Guest
 
-UPDATE users
-SET user_role = 'admin'
-WHERE user_email = 'your-email@example.com';
+Email: Guest@Econnect
 
-Replace your-email@example.com with the email address you used to register.
-
-After updating the account, log out and log back in for the new permissions to take effect.
+Password: Guest1234
 
 Main Application Pages
 
@@ -128,7 +100,7 @@ index.php
 
 Browse available events
 
-event.php?id=...
+event.php
 
 View event details and reviews
 
