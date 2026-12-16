@@ -42,9 +42,3 @@ function findUser($conn, $email): ?array
 
     return $user ?: null;
 }
-
-// TODO: Add reservation helper functions.
-// Suggested functions:
-// - getReservationsForUser($conn, $userId)
-// - getAvailableTickets($conn, $eventId)
-// - createReservation($conn, $userId, $eventId, $quantity)

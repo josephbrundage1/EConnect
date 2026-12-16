@@ -86,7 +86,7 @@ Authenitcated non admin account
 
 Username: Guest
 
-Email: Guest@Econnect
+Email: guest@econnect.com
 
 Password: Guest1234
 
