@@ -1,5 +1,5 @@
 EConnect
-
+Github: https://github.com/josephbrundage1/EConnect
 EConnect is a ticket reservation website inspired by Ticketmaster and Live Nation. It is designed for smaller venues and allows people to browse events, create accounts, reserve tickets, and leave reviews. It also gives adminis the ability manage events and respond to inquiries.
 
 Features
